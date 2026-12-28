@@ -1,0 +1,15 @@
+# Date reale și imagini (nu urcăm date fiscale pe GitHub)
+poze_Z/
+*.jpg
+*.jpeg
+*.png
+*.xlsx
+verificare_text_ocr.txt
+ground_truth.csv
+debug_ocr/
+
+# Mediu local Python, cache și kit offline
+.venv/
+__pycache__/
+*.pyc
+kit_offline/
