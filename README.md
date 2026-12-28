@@ -6,13 +6,28 @@ Proiectată să ruleze pe hardware modest, fără GPU și fără instrucțiuni A
 
 ## Structura proiectului
 
-- `extrage_z.py` – scriptul principal (preprocesare OpenCV, OCR Tesseract `eng`, parser modular `RAPORT ZILNIC` – `RAPORT TVA`, extragere dată de la final, export `.xlsx`)
-- `requirements.txt` – dependențele Python minimale
-- `poze_Z/` – directorul cu imaginile de intrare (`.jpg`, `.png`, `.tif` etc.)
-- `centralizator_Z.xlsx` – fișierul Excel rezultat, cu **11 coloane**:
-  `fisier`, `data`, `cantitate_diesel`, `numerar_diesel`, `card_diesel`, `cantitate_benzina`, `numerar_benzina`, `card_benzina`, `cantitate_gaz`, `numerar_gaz`, `card_gaz`
-- `verificare_text_ocr.txt` – jurnalul textului OCR reconstruit și al rezultatelor pe fiecare imagine
-- `debug_ocr/` – (opțional, creat doar cu `--debug`) imaginile intermediare de preprocesare și decupare
+```
+cec-app-z/
+├── extrage_z.py          # Doar CLI, bucla pe poze și orchestrare
+├── requirements.txt
+├── README.md
+└── app/                  
+    ├── __init__.py
+    ├── config.py         # Căi, constante, COLOANE_EXCEL, regex-uri configurabile
+    ├── preprocesare.py   # Încărcare imagine, mascare margini, iluminare, deskew
+    ├── ocr.py            # Apeluri Tesseract, grupare linii, re-OCR numeric/dată
+    ├── parser_bon.py     # Secțiunea RAPORT ZILNIC–TVA, blocuri carburanți, totaluri, data
+    └── export_excel.py   # Backup .bak și scriere .xlsx
+```
+
+### Descriere modulelor
+
+- **`extrage_z.py`** – Punctul de intrare CLI. Parsează argumentele, iterează prin imaginile din folder, apelează pipeline-ul și scrie rezultatul în Excel.
+- **`app/config.py`** – Toate constantele și configurările: căi implicite, dimensiuni, regex-uri pentru recunoașterea carburanților, etichetelor și delimitatorilor.
+- **`app/preprocesare.py`** – Funcții OpenCV pentru încărcarea și îmbunătățirea imaginii: redimensionare, mascare margini întunecate, corectare iluminare, deskew.
+- **`app/ocr.py`** – Interfața cu Tesseract: extragere text cu coordonate, grupare pe linii, re-OCR țintit pentru numere și date, parsing numeric tolerant la erori OCR.
+- **`app/parser_bon.py`** – Logica de business: identificarea tipului bonului, delimitarea secțiunii RAPORT ZILNIC–TVA, clasificarea liniilor, extragerea blocurilor de carburanți și a datei.
+- **`app/export_excel.py`** – Crearea backup-ului `.bak` și scrierea fișierului `.xlsx` cu formatare numerică și lățimi de coloane.
 
 ## Utilizare
 
@@ -39,6 +54,14 @@ Note importante de funcționare:
 - Metoda de plată `TM` de pe bon este recunoscută intern dar ignorată la exportul în cele 11 coloane.
 - Câmpurile lipsă de pe bon sunt lăsate ca celule goale în Excel.
 
+## Fișiere de date
+
+- `poze_Z/` – directorul cu imaginile de intrare (`.jpg`, `.png`, `.tif` etc.)
+- `centralizator_Z.xlsx` – fișierul Excel rezultat, cu **11 coloane**:
+  `fisier`, `data`, `cantitate_diesel`, `numerar_diesel`, `card_diesel`, `cantitate_benzina`, `numerar_benzina`, `card_benzina`, `cantitate_gaz`, `numerar_gaz`, `card_gaz`
+- `verificare_text_ocr.txt` – jurnalul textului OCR reconstruit și al rezultatelor pe fiecare imagine
+- `debug_ocr/` – (opțional, creat doar cu `--debug`) imaginile intermediare de preprocesare și decupare
+
 ---
 
 ## Transfer și instalare 100% offline pe Linux Lite 7.2 (PC țintă)
@@ -62,7 +85,7 @@ Linux Lite 7.2 este bazat pe Ubuntu 24.04 LTS (`noble`, x86_64). Puteți pregăt
    - `python3-pip`
    - și, opțional, `python3-opencv`, `python3-numpy`, `python3-openpyxl`, `python3-pil`
 
-3. **Copiați pe stick USB** întregul folder al proiectului (inclusiv `extrage_z.py`, `requirements.txt`, `README.md`, `kit_offline/` și, dacă doriți, `poze_Z/` — **fără** `.venv/` de pe laptop).
+3. **Copiați pe stick USB** întregul folder al proiectului (inclusiv `extrage_z.py`, folderul `app/`, `requirements.txt`, `README.md`, `kit_offline/` și, dacă doriți, `poze_Z/` — **fără** `.venv/` de pe laptop).
 
 ### Pasul 2 — Pe PC-ul țintă (Linux Lite 7.2, offline): instalare
 
