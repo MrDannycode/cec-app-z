@@ -12,7 +12,7 @@ from app.config import (
     EXTENSII_IMAGINI,
     MOD_DEBUG,
 )
-from app.preprocesare import preproceseaza_imagine
+from app.preprocesare import extrage_imagini_bonuri
 from app.parser_bon import extrage_date_bon
 from app.export_excel import scrie_in_excel
 
@@ -68,32 +68,46 @@ def main():
             print(f"Procesez: {nume} ...")
             t0 = time.perf_counter()
             try:
-                corectata = preproceseaza_imagine(cale, debug_dir=debug_dir)
-                rez = extrage_date_bon(corectata, debug_dir=debug_dir)
-                dt = time.perf_counter() - t0
+                imagini_bonuri = extrage_imagini_bonuri(cale, debug_dir=debug_dir)
+                multi_bon = len(imagini_bonuri) > 1
+                if multi_bon:
+                    print(f"  -> Am detectat {len(imagini_bonuri)} bonuri în '{nume}'.")
 
-                log.write(f"=== {nume} ({dt:.2f}s | tip={rez['tip']}) ===\n")
-                log.write("\n".join(rez["linii_text"]) + "\n")
+                for idx_bon, (corectata, boxuri_pre) in enumerate(imagini_bonuri, start=1):
+                    eticheta = f"{nume}#bon{idx_bon}" if multi_bon else nume
+                    sub_debug = (
+                        os.path.join(debug_dir, f"bon_{idx_bon}")
+                        if (debug_dir and multi_bon)
+                        else debug_dir
+                    )
+                    t_bon = time.perf_counter()
+                    rez = extrage_date_bon(
+                        corectata, debug_dir=sub_debug, boxuri_precalculate=boxuri_pre
+                    )
+                    dt = time.perf_counter() - t_bon
 
-                if rez["tip"] != "ZILNIC":
-                    msg = f"  -> AVERTISMENT: '{nume}' este tip '{rez['tip']}' (nu RAPORT ZILNIC) — ignorat."
-                    print(msg)
-                    log.write(msg + "\n\n")
-                    ignorate.append(nume)
-                    continue
+                    log.write(f"=== {eticheta} ({dt:.2f}s | tip={rez['tip']}) ===\n")
+                    log.write("\n".join(rez["linii_text"]) + "\n")
 
-                rez["fisier"] = nume
-                randuri.append(rez)
-                b = rez["blocuri"]
-                rezumat = (
-                    f"  -> Data={rez['data'] or '?'} | "
-                    f"Diesel=({b['diesel']['cantitate']}, {b['diesel']['numerar']}, {b['diesel']['card']}) | "
-                    f"Benz=({b['benzina']['cantitate']}, {b['benzina']['numerar']}, {b['benzina']['card']}) | "
-                    f"Gaz=({b['gaz']['cantitate']}, {b['gaz']['numerar']}, {b['gaz']['card']}) "
-                    f"[{dt:.2f}s]"
-                )
-                print(rezumat)
-                log.write(rezumat + "\n\n")
+                    if rez["tip"] != "ZILNIC":
+                        msg = f"  -> AVERTISMENT: '{eticheta}' este tip '{rez['tip']}' (nu RAPORT ZILNIC) — ignorat."
+                        print(msg)
+                        log.write(msg + "\n\n")
+                        ignorate.append(eticheta)
+                        continue
+
+                    rez["fisier"] = eticheta
+                    randuri.append(rez)
+                    b = rez["blocuri"]
+                    rezumat = (
+                        f"  -> [{eticheta}] Data={rez['data'] or '?'} | "
+                        f"Diesel=({b['diesel']['cantitate']}, {b['diesel']['numerar']}, {b['diesel']['card']}) | "
+                        f"Benz=({b['benzina']['cantitate']}, {b['benzina']['numerar']}, {b['benzina']['card']}) | "
+                        f"Gaz=({b['gaz']['cantitate']}, {b['gaz']['numerar']}, {b['gaz']['card']}) "
+                        f"[{dt:.2f}s]"
+                    )
+                    print(rezumat)
+                    log.write(rezumat + "\n\n")
             except Exception as exc:
                 print(f"  -> EROARE la {nume}: {exc}")
                 log.write(f"=== {nume} EROARE: {exc} ===\n\n")

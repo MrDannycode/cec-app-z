@@ -317,15 +317,15 @@ def combina_blocuri(blocuri_col, blocuri_linii):
 def extrage_data_final(corectata, linii, debug_dir=None):
     """
     Extrage data bonului din al 3-lea rând valid de la finalul bonului
-    (din ultimii 22% ai bonului), ignorând linii precum NR. JE.
+    (din ultimii 35% ai bonului, ancorat pe BON FISCAL / FAB.N), ignorând linii precum NR. JE.
     """
     h = corectata.shape[0]
     if debug_dir:
-        salveaza_debug(corectata[int(h * 0.78):, :], debug_dir, "03_zona_data.png")
+        salveaza_debug(corectata[int(h * 0.65):, :], debug_dir, "03_zona_data.png")
 
     linii_jos = [
         l for l in linii
-        if l["cy"] >= h * 0.78
+        if l["cy"] >= h * 0.65
         and len(re.sub(r"[^A-Z0-9]", "", normalizeaza_text(l["text"]))) >= 3
     ]
 
@@ -369,9 +369,13 @@ def extrage_data_final(corectata, linii, debug_dir=None):
     return ""
 
 
-def extrage_date_bon(corectata, debug_dir=None):
+def extrage_date_bon(corectata, debug_dir=None, boxuri_precalculate=None):
     """Rulează RapidOCR o singură dată pe imagine și extrage carburanții, totalurile și data."""
-    boxuri = ruleaza_ocr(corectata, conf_min=0.0, debug_dir=debug_dir)
+    boxuri = (
+        boxuri_precalculate
+        if boxuri_precalculate is not None
+        else ruleaza_ocr(corectata, conf_min=0.0, debug_dir=debug_dir)
+    )
     linii = reconstruieste_linii(boxuri)
     tip, idx_start, idx_end = detecteaza_tip_si_limite_sectiune(linii)
 
