@@ -1,22 +1,12 @@
 """Configurație generală: căi, constante, coloane Excel și regex-uri configurabile."""
 
-import os
 import re
-
-# Esențial pe procesoare dual-core fără AVX (ex. Intel Pentium G2030):
-# limitează thread-urile OpenMP ale Tesseract pentru a evita blocarea CPU (1 sau 2).
-OMP_THREAD_LIMIT = "1"
-os.environ.setdefault("OMP_THREAD_LIMIT", OMP_THREAD_LIMIT)
-
-# Pe Windows, decomentează linia de mai jos dacă Tesseract nu este în PATH:
-# pytesseract.pytesseract.tesseract_cmd = r"C:\\Program Files\\Tesseract-OCR\\tesseract.exe"
 
 FOLDER_POZE = "poze_Z"
 FISIER_EXCEL = "centralizator_Z.xlsx"
 FISIER_LOG_TEXT = "verificare_text_ocr.txt"
 FOLDER_DEBUG = "debug_ocr"
-LIMBA_OCR = "eng"       # Folosim doar modelul 'eng' (bonurile sunt fără diacritice)
-LATIME_TINTA = 1400     # Lățime optimă: cifre lizibile, consum redus de RAM/CPU
+LATIME_TINTA = 1400     # Lățime optimă: cifre lizibile pentru RapidOCR, consum redus de RAM/CPU
 MOD_DEBUG = False       # Se poate activa și din linia de comandă cu --debug
 
 EXTENSII_IMAGINI = (".jpg", ".jpeg", ".png", ".bmp", ".tif", ".tiff")
